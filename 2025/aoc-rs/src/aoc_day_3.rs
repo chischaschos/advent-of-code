@@ -1,11 +1,56 @@
-pub fn run() -> anyhow::Result<()> {
-    // let path = Path::new("inputs/d3.txt");
-    // let contents = crate::read_file_contents(path)?;
-    // let result = find_password(parse_lines(&contents).as_slice());
+use std::path::Path;
 
-    // println!("The answer to part 1 is: {}", result);
+use crate::parse_lines;
+
+pub fn run() -> anyhow::Result<()> {
+    let path = Path::new("inputs/d3.txt");
+    let contents = crate::read_file_contents(path)?;
+    let result = find_max_joltages(parse_lines(&contents))?;
+
+    println!("The answer to part 1 is: {}", result.iter().map(|&x| x as u16).sum::<u16>());
 
     Ok(())
+}
+
+pub fn find_max_joltages(lines: Vec<&str>) -> anyhow::Result<Vec<u8>> {
+    let mut result: Vec<u8> = Vec::new();
+
+    for line in lines {
+        let n: Vec<u8> = line
+            .chars()
+            .map(|c| {
+                c.to_digit(10)
+                    .map(|d| d as u8) // Convert u32 to u8
+                    .ok_or_else(|| anyhow::anyhow!("Invalid char: {}", c))
+            })
+            .collect::<Result<Vec<u8>, _>>()?; // Collect into a Result<Vec<u8>, Error> then unwrap with ?
+
+        let (idx, value) = n.iter().enumerate().max_by_key(|&(_, &val)| val).unwrap();
+
+        let value_2nd = if idx == n.len() - 1 {
+            let rev_rest_n = n.iter().rev().collect::<Vec<&u8>>();
+
+            let (idx_2nd, value_2nd) = rev_rest_n[1..]
+                .iter()
+                .enumerate()
+                .max_by_key(|&(_, &val)| val)
+                .unwrap();
+
+            &value_2nd.clone()
+        } else {
+            let rest_n = &n[idx + 1..];
+            let (idx_2nd, value_2nd) = rest_n
+                .iter()
+                .enumerate()
+                .max_by_key(|&(_, &val)| val)
+                .unwrap();
+            &value_2nd.clone()
+        };
+
+        result.push(value * 10 + value_2nd);
+    }
+
+    Ok(result)
 }
 
 #[cfg(test)]
@@ -62,8 +107,7 @@ mod tests {
         if idx == n.len() - 1 {
             let rev_rest_n = n.iter().rev().collect::<Vec<&u8>>();
 
-
-            let (idx_2nd, value_2nd) =rev_rest_n[1..]
+            let (idx_2nd, value_2nd) = rev_rest_n[1..]
                 .iter()
                 .enumerate()
                 .max_by_key(|&(_, &val)| val)
