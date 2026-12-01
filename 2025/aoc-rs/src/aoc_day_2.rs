@@ -1,16 +1,14 @@
 use crate::read_file_contents;
+use itertools::Itertools;
 use std::path::Path;
 
 pub fn run() -> anyhow::Result<()> {
     let path = Path::new("inputs/d2.txt");
     let contents = read_file_contents(path)?;
-    let result = contents
+    let total: u64 = contents
         .split(',')
         .map(find_twins)
-        .flatten()
-        .collect::<Vec<u64>>();
-
-    let total: u64 = result.iter().sum();
+        .flatten().sum();
     println!("The answer to part 2 is: {total}");
 
     Ok(())
@@ -18,26 +16,24 @@ pub fn run() -> anyhow::Result<()> {
 
 pub fn find_twins(line: &str) -> Vec<u64> {
     let range_str = line.trim();
-    let split = range_str.split('-').collect::<Vec<&str>>();
-    dbg!(&split);
-    let range_start = split[0].parse::<u64>().unwrap();
-    let range_end = split[1].parse::<u64>().unwrap();
+    let mut parts = range_str.split('-');
+    
+    let range_start = match parts.next().and_then(|s| s.parse::<u64>().ok()) {
+        Some(num) => num,
+        None => return Vec::new(), // Return empty vec on parse error
+    };
+    
+    let range_end = match parts.next().and_then(|s| s.parse::<u64>().ok()) {
+        Some(num) => num,
+        None => return Vec::new(), // Return empty vec on parse error
+    };
 
     let mut twins = Vec::new();
 
     for i in range_start..=range_end {
         let i_str = i.to_string();
 
-        if i_str.len() % 2 != 0 {
-            continue;
-        }
-        let mid_point = i_str.len() / 2;
-
-        let l_half = &i_str[0..mid_point];
-        let r_half = &i_str[mid_point..];
-
-        if l_half == r_half {
-            // println!("{} {}", l_half, r_half);
+        if is_valid_input(&i_str) {
             twins.push(i);
         }
     }
@@ -45,38 +41,76 @@ pub fn find_twins(line: &str) -> Vec<u64> {
     twins
 }
 
+pub fn is_valid_input(input: &str) -> bool {
+    let len = input.len();
+    if len < 2 {
+        return false;
+    }
+
+    // A "twin" must be composed of at least two identical parts.
+    // So, we check for chunk sizes from 1 up to half the length of the string.
+    for chunk_size in 1..=(len / 2) {
+        // If the string's length is not divisible by the chunk size,
+        // it can't be formed by repeating chunks of this size.
+        if len % chunk_size != 0 {
+            continue;
+        }
+
+        // Get the first chunk as a slice. No allocation needed.
+        let first_chunk = &input[0..chunk_size];
+        
+        // Use the `all` iterator adapter for a clean and efficient check.
+        // It will short-circuit and return `false` on the first mismatch.
+        let all_match = input
+            .as_bytes()
+            .chunks(chunk_size)
+            .all(|chunk| chunk == first_chunk.as_bytes());
+
+        if all_match {
+            return true; // Found a valid repeating pattern.
+        }
+    }
+
+    false
+}
+
+#[cfg(test)]
 mod tests {
+
+    use crate::aoc_day_2::is_valid_input;
 
     #[test]
     fn test_find_range() {
         let range_str = "1188511880-1188511890";
+        let split = range_str.split('-').collect::<Vec<&str>>();
+        let range_start = split[0].parse::<u64>().unwrap();
+        let range_end = split[1].parse::<u64>().unwrap();
 
-        let mut twins_count = 0;
+        let mut twins = Vec::new();
 
         for i in range_start..=range_end {
             let i_str = i.to_string();
 
-            if i_str.len() % 2 != 0 {
-                continue;
-            }
-            let mid_point = i_str.len() / 2;
-
-            let l_half = &i_str[0..mid_point];
-            let r_half = &i_str[mid_point..];
-
-            if l_half == r_half {
-                println!("{} {}", l_half, r_half);
-                twins_count += 1;
+            if is_valid_input(&i_str) {
+                twins.push(i_str);
             }
         }
 
-        assert_eq!(twins_count, 10);
+        assert_eq!(twins.len(), 1);
     }
 
-    // #[test]
-    // fn test_find_ranges() {
-    //     let input = "11-22,95-115,998-1012,1188511880-1188511890,222220-222224,1698522-1698528,446443-446449,38593856-38593862,565653-565659,824824821-824824827,2121212118-2121212124";
-    //     let result = contents.split(',').map(find_range).collect::<Vec<u64>>();
+    #[test]
+    fn test_find_groups() {
+        let input = "11";
+        assert!(is_valid_input(input));
 
-    // }
+        let input = "12";
+        assert!(!is_valid_input(input));
+
+        let input = "1212";
+        assert!(is_valid_input(input));
+
+        let input = "12121";
+        assert!(!is_valid_input(input));
+    }
 }

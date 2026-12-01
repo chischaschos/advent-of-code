@@ -75,7 +75,9 @@ fn rotate(input: Rotation, start: i32, limit: i32) -> (i32, i32) {
     (new_position, zero_crossings)
 }
 
+#[cfg(test)]
 mod tests {
+    use super::*;
 
     #[test]
     fn test_split_rotation() -> anyhow::Result<()> {
