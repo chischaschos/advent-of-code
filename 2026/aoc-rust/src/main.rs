@@ -22,8 +22,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let top3 = &pairs[pairs.len().saturating_sub(3)..];
     println!("{top3:?}");
 
-    let total: u64 = top3.iter().map(|&(k, _)| k as u64).product();
-    println!("{total}");
+    let bot3 = &pairs[..3];
+    println!("{bot3:?}");
+
+    let top3_total: u64 = top3.iter().map(|&(k, _)| k as u64).product();
+    println!("{top3_total}");
+
+    let bot3_total: u64 = bot3.iter().map(|&(k, _)| k as u64).product();
+    println!("{bot3_total}");
 
     Ok(())
 }
