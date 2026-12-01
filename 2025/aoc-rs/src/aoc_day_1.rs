@@ -10,32 +10,43 @@ pub struct Rotation {
 pub fn run() -> anyhow::Result<()> {
     let path = Path::new("inputs/d1.txt");
     let contents = read_file_contents(path)?;
+    let result = find_password(
+        &contents
+            .split('\n')
+            .filter(|line| !line.is_empty())
+            .into_iter()
+            .collect::<Vec<&str>>(),
+    );
 
-    let start = 50i32;
-    let limit = 100i32;
-
-    // let mut lock = 65;
-    //
-    // let result = s.split("\n").map(|line| {
-    //     let direction = line.chars().next().unwrap();
-    //     let increment = line.parse::<u32>().unwrap();
-    //     Rotation {direction, increment}
-    // }).fold(lock , |acc, rot| {
-    //     0
-    //
-    // });
+    println!("The answer to part 1 is: {}", result);
 
     Ok(())
 }
 
-fn read_file_contents(path: &Path) -> anyhow::Result<String> {
+pub fn find_password(lines: &[&str]) -> u32 {
+    let mut start = 50i32;
+    let limit = 100i32;
+    let mut password = 0;
+
+    for line in lines {
+        let rotation = split_rotation(line);
+        start = rotate(rotation, start, limit);
+        if start == 0 {
+            password += 1;
+        }
+    }
+
+    password
+}
+
+pub fn read_file_contents(path: &Path) -> anyhow::Result<String> {
     let mut file = File::open(&path)?;
     let mut s = String::new();
     file.read_to_string(&mut s)?;
     Ok(s)
 }
 
-fn split_rotation(input: &str) -> Rotation {
+pub fn split_rotation(input: &str) -> Rotation {
     let direction = input.chars().nth(0).unwrap();
     let increment = input[1..input.len()].parse::<u32>().unwrap();
 
@@ -58,7 +69,7 @@ fn rotate(input: Rotation, start: i32, limit: i32) -> i32 {
 }
 
 mod tests {
-    use crate::aoc_day_1::{Rotation, rotate, split_rotation};
+    use crate::aoc_day_1::{Rotation, find_password, rotate, split_rotation};
 
     #[test]
     fn test_split_rotation() -> anyhow::Result<()> {
@@ -120,9 +131,8 @@ mod tests {
         );
     }
 
-
     #[test]
-    fn test_split_rotate() -> anyhow::Result<()> {
+    fn test_sequential_rotations() -> anyhow::Result<()> {
         let mut start = 50i32;
         let limit = 100i32;
 
@@ -166,6 +176,15 @@ mod tests {
         start = rotate(rotation, start, limit);
         assert_eq!(start, 32);
 
+        Ok(())
+    }
+
+    #[test]
+    fn test_find_password() -> anyhow::Result<()> {
+        let rotations_str = vec![
+            "L68", "L30", "R48", "L5", "R60", "L55", "L1", "L99", "R14", "L82",
+        ];
+        assert_eq!(find_password(&rotations_str), 3);
         Ok(())
     }
 }
