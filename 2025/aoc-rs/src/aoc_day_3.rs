@@ -10,41 +10,69 @@ pub fn run() -> anyhow::Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use std::collections::HashSet;
-
     #[test]
     fn test_find_two_largest() -> anyhow::Result<()> {
-        let n = "987654321111111";
+        let n_str = "987654321111111";
 
-        let mut pair = HashSet::new();
+        // let mut max_joltage = Vec::new();
 
-        // Rust strings are UTF-8, so characters can be 1 to 4 bytes. Accessing a string by an integer index (string[i])
-        // is forbidden because it's ambiguous—it's unclear if you want a byte or a character, and an index could
-        // point to the middle of a multi-byte character, leading to corrupted data. Rust prevents this for safety.
-        for c in n.chars() {
-            // `to_digit(10)` parses the character in base 10, returning an Option<u32>.
-            // This is the idiomatic way to convert a numeric char to a number.
-            let d = c
-                .to_digit(10).map(|d_u32| d_u32 as u8)
-                .ok_or_else(|| anyhow::anyhow!("Invalid character {c}"))?;
+        let n: Vec<u8> = n_str
+            .chars()
+            .map(|c| {
+                c.to_digit(10)
+                    .map(|d| d as u8) // Convert u32 to u8
+                    .ok_or_else(|| anyhow::anyhow!("Invalid char: {}", c))
+            })
+            .collect::<Result<Vec<u8>, _>>()?; // Collect into a Result<Vec<u8>, Error> then unwrap with ?
 
-            if pair.len() < 2 {
-                pair.insert(d);
-                continue;
-            }
+        let (idx, value) = n.iter().enumerate().max_by_key(|&(_, &val)| val).unwrap();
+        assert_eq!(idx, 0);
+        assert_eq!(*value, 9);
 
-            let min = pair
+        let rest_n = &n[idx + 1..];
+
+        let (idx_2nd, value_2nd) = rest_n
+            .iter()
+            .enumerate()
+            .max_by_key(|&(_, &val)| val)
+            .unwrap();
+        assert_eq!(idx_2nd, 0);
+        assert_eq!(*value_2nd, 8);
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_find_two_largest_reverse() -> anyhow::Result<()> {
+        let n_str = "234234234234278";
+
+        let n: Vec<u8> = n_str
+            .chars()
+            .map(|c| {
+                c.to_digit(10)
+                    .map(|d| d as u8) // Convert u32 to u8
+                    .ok_or_else(|| anyhow::anyhow!("Invalid char: {}", c))
+            })
+            .collect::<Result<Vec<u8>, _>>()?; // Collect into a Result<Vec<u8>, Error> then unwrap with ?
+
+        let (idx, value) = n.iter().enumerate().max_by_key(|&(_, &val)| val).unwrap();
+        assert_eq!(idx, 14);
+        assert_eq!(*value, 8);
+
+        if idx == n.len() - 1 {
+            let rev_rest_n = n.iter().rev().collect::<Vec<&u8>>();
+
+
+            let (idx_2nd, value_2nd) =rev_rest_n[1..]
                 .iter()
-                .min()
-                .ok_or_else(|| anyhow::anyhow!("Could not find min"))?;
-
-            if d > *min {
-                pair.remove(&d);
-                pair.insert(d);
-            }
+                .enumerate()
+                .max_by_key(|&(_, &val)| val)
+                .unwrap();
+            assert_eq!(idx_2nd, 0);
+            assert_eq!(**value_2nd, 7);
+        } else {
+            panic!("we shouldn't be here");
         }
-
-        assert_eq!(pair.iter().sum::<u8>(), 17);
 
         Ok(())
     }
