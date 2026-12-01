@@ -1,14 +1,10 @@
 use crate::read_file_contents;
-use itertools::Itertools;
 use std::path::Path;
 
 pub fn run() -> anyhow::Result<()> {
     let path = Path::new("inputs/d2.txt");
     let contents = read_file_contents(path)?;
-    let total: u64 = contents
-        .split(',')
-        .map(find_twins)
-        .flatten().sum();
+    let total: u64 = contents.split(',').map(find_twins).flatten().sum();
     println!("The answer to part 2 is: {total}");
 
     Ok(())
@@ -17,12 +13,12 @@ pub fn run() -> anyhow::Result<()> {
 pub fn find_twins(line: &str) -> Vec<u64> {
     let range_str = line.trim();
     let mut parts = range_str.split('-');
-    
+
     let range_start = match parts.next().and_then(|s| s.parse::<u64>().ok()) {
         Some(num) => num,
         None => return Vec::new(), // Return empty vec on parse error
     };
-    
+
     let range_end = match parts.next().and_then(|s| s.parse::<u64>().ok()) {
         Some(num) => num,
         None => return Vec::new(), // Return empty vec on parse error
@@ -58,7 +54,7 @@ pub fn is_valid_input(input: &str) -> bool {
 
         // Get the first chunk as a slice. No allocation needed.
         let first_chunk = &input[0..chunk_size];
-        
+
         // Use the `all` iterator adapter for a clean and efficient check.
         // It will short-circuit and return `false` on the first mismatch.
         let all_match = input

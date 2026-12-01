@@ -1,4 +1,4 @@
-use aoc_rs::{aoc_day_1, aoc_day_2};
+use aoc_rs::{aoc_day_1, aoc_day_2, aoc_day_3};
 use clap::Parser;
 
 #[derive(Parser, Debug)]
@@ -14,6 +14,7 @@ fn main() -> anyhow::Result<()> {
     match day.as_str() {
         "1" => aoc_day_1::run()?,
         "2" => aoc_day_2::run()?,
+        "3" => aoc_day_3::run()?,
         _ => println!("Day {} is not implemented yet!", day),
     }
 

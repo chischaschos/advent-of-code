@@ -4,6 +4,7 @@ use std::path::Path;
 
 pub mod aoc_day_1;
 pub mod aoc_day_2;
+pub mod aoc_day_3;
 
 pub fn read_file_contents(path: &Path) -> anyhow::Result<String> {
     let mut file = File::open(&path)?;
