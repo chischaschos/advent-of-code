@@ -2,7 +2,7 @@ use std::fs::File;
 use std::io::Read;
 use std::path::Path;
 
-struct Rotation {
+pub struct Rotation {
     direction: char,
     increment: u32,
 }
@@ -10,6 +10,9 @@ struct Rotation {
 pub fn run() -> anyhow::Result<()> {
     let path = Path::new("inputs/d1.txt");
     let contents = read_file_contents(path)?;
+
+    let start = 50i32;
+    let limit = 100i32;
 
     // let mut lock = 65;
     //
@@ -42,15 +45,12 @@ fn split_rotation(input: &str) -> Rotation {
     }
 }
 
-fn rotate(input: Rotation) -> i32 {
-    let start = 50i32;
-    let limit = 100i32;
-
+fn rotate(input: Rotation, start: i32, limit: i32) -> i32 {
     if input.direction == 'R' {
-        let r = (start + input.increment as i32);
+        let r = start + input.increment as i32;
         ((r % limit) + limit) % limit
     } else if input.direction == 'L' {
-        let r = (start - input.increment as i32);
+        let r = start - input.increment as i32;
         ((r % limit) + limit) % limit
     } else {
         panic!("Unexpected direction: {}", input.direction);
@@ -75,32 +75,97 @@ mod tests {
     #[test]
     fn test_rotate() {
         assert_eq!(
-            rotate(Rotation {
-                direction: 'R',
-                increment: 0
-            }),
+            rotate(
+                Rotation {
+                    direction: 'R',
+                    increment: 0
+                },
+                50i32,
+                100i32,
+            ),
             50
         );
         assert_eq!(
-            rotate(Rotation {
-                direction: 'R',
-                increment: 50
-            }),
+            rotate(
+                Rotation {
+                    direction: 'R',
+                    increment: 50
+                },
+                50i32,
+                100i32,
+            ),
             0
         );
         assert_eq!(
-            rotate(Rotation {
-                direction: 'L',
-                increment: 50
-            }),
+            rotate(
+                Rotation {
+                    direction: 'L',
+                    increment: 50
+                },
+                50i32,
+                100i32,
+            ),
             0
         );
         assert_eq!(
-            rotate(Rotation {
-                direction: 'L',
-                increment: 51
-            }),
+            rotate(
+                Rotation {
+                    direction: 'L',
+                    increment: 51
+                },
+                50i32,
+                100i32,
+            ),
             99
         );
+    }
+
+
+    #[test]
+    fn test_split_rotate() -> anyhow::Result<()> {
+        let mut start = 50i32;
+        let limit = 100i32;
+
+        let rotation = split_rotation("L68");
+        start = rotate(rotation, start, limit);
+        assert_eq!(start, 82);
+
+        let rotation = split_rotation("L30");
+        start = rotate(rotation, start, limit);
+        assert_eq!(start, 52);
+
+        let rotation = split_rotation("R48");
+        start = rotate(rotation, start, limit);
+        assert_eq!(start, 0);
+
+        let rotation = split_rotation("L5");
+        start = rotate(rotation, start, limit);
+        assert_eq!(start, 95);
+
+        let rotation = split_rotation("R60");
+        start = rotate(rotation, start, limit);
+        assert_eq!(start, 55);
+
+        let rotation = split_rotation("L55");
+        start = rotate(rotation, start, limit);
+        assert_eq!(start, 0);
+
+        let rotation = split_rotation("L1");
+        start = rotate(rotation, start, limit);
+        assert_eq!(start, 99);
+
+        let rotation = split_rotation("L99");
+        start = rotate(rotation, start, limit);
+        assert_eq!(start, 0);
+
+        let rotation = split_rotation("R14");
+        start = rotate(rotation, start, limit);
+        assert_eq!(start, 14);
+
+        let rotation = split_rotation("L82");
+        start = rotate(rotation, start, limit);
+        assert_eq!(start, 32);
+
+        Ok(())
     }
 }
