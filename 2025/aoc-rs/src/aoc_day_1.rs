@@ -1,5 +1,4 @@
-use std::fs::File;
-use std::io::Read;
+use crate::parse_lines;
 use std::path::Path;
 
 pub struct Rotation {
@@ -9,14 +8,8 @@ pub struct Rotation {
 
 pub fn run() -> anyhow::Result<()> {
     let path = Path::new("inputs/d1.txt");
-    let contents = read_file_contents(path)?;
-    let result = find_password(
-        &contents
-            .split('\n')
-            .filter(|line| !line.is_empty())
-            .into_iter()
-            .collect::<Vec<&str>>(),
-    );
+    let contents = crate::read_file_contents(path)?;
+    let result = find_password(parse_lines(&contents).as_slice());
 
     println!("The answer to part 1 is: {}", result);
 
@@ -36,13 +29,6 @@ pub fn find_password(lines: &[&str]) -> u32 {
     }
 
     total_zero_crossings as u32
-}
-
-pub fn read_file_contents(path: &Path) -> anyhow::Result<String> {
-    let mut file = File::open(&path)?;
-    let mut s = String::new();
-    file.read_to_string(&mut s)?;
-    Ok(s)
 }
 
 pub fn split_rotation(input: &str) -> Rotation {
@@ -90,7 +76,6 @@ fn rotate(input: Rotation, start: i32, limit: i32) -> (i32, i32) {
 }
 
 mod tests {
-    use crate::aoc_day_1::{Rotation, find_password, rotate, split_rotation};
 
     #[test]
     fn test_split_rotation() -> anyhow::Result<()> {
