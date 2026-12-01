@@ -25,7 +25,7 @@ mod tests {
             // `to_digit(10)` parses the character in base 10, returning an Option<u32>.
             // This is the idiomatic way to convert a numeric char to a number.
             let d = c
-                .to_digit(10)
+                .to_digit(10).map(|d_u32| d_u32 as u8)
                 .ok_or_else(|| anyhow::anyhow!("Invalid character {c}"))?;
 
             if pair.len() < 2 {
@@ -44,7 +44,7 @@ mod tests {
             }
         }
 
-        assert_eq!(pair.iter().sum::<u32>(), 17);
+        assert_eq!(pair.iter().sum::<u8>(), 17);
 
         Ok(())
     }
